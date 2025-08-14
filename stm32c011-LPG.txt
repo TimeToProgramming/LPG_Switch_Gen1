@@ -1,0 +1,122 @@
+#include "main.h"
+
+//OUTPUT
+#define R_LED		0x00000010
+#define G_LED		0x00000020
+#define B_LED		0x00000040
+
+//INPUT
+#define Pb_SW		0x00000080
+#define LPG_SW		0x00000100
+#define LPG_R_SW	0x00000001
+
+void RCC_Config(void);
+void GPIO_Config(void);
+void TIMER_Config(void);
+void NVIC_Config(void);
+void TIM16_IRQHandler(void);
+
+void TIM16_IRQHandler(void){
+	TIM16->SR &=~ TIM_SR_UIF;			  	//Wyzerowanie flagi przerwania
+	liczni_10msk++;
+}
+
+void TIMER_Config(){
+	//TIM16
+	RCC->APBENR2 |= RCC_APBENR2_TIM16EN;   	//Wlaczenie zegara
+	TIM16->DIER |= TIM_DIER_UIE;		 	// Wlaczenie przerwania
+	TIM16->PSC = 47999;	 		     		// 47999; |= : 0b1011 1011 0111 1111; 0xBB7F
+	TIM16->CNT = 999;			 	   		//odliczanie do 1000 (1s)
+	TIM16->ARR = 999;				  		//zerowanie
+	TIM16->SR &=~ TIM_SR_UIF;			  	//Wyzerowanie flagi przerwania
+
+}
+
+void NVIC_Config(){
+
+	NVIC_EnableIRQ(TIM16_IRQn);
+	NVIC_SetPriority(TIM16_IRQn, 0);
+}
+
+
+void GPIO_Config(){
+
+	RCC->IOPENR |= RCC_IOPENR_GPIOAEN;
+
+	GPIOA->MODER &= 0xFFFC357C;; 		// 11 11 11 11 11 ...00
+
+	GPIOA->PUPDR |= 0x00000002;
+}
+
+void RCC_Config(){
+	RCC-> CR  &=~RCC_CR_HSIDIV;
+	while(!(RCC->CR & RCC_CR_HSIRDY));
+
+}
+
+int main(){
+	RCC_Config();
+	GPIO_Config();
+	TIMER_Config();
+	NVIC_Config();
+
+	int licznik_10ms;
+	int licznik_100ms;
+
+	TIM16->CR1 |= TIM_CR1_CEN;		 //licznik wlaczony
+
+	do{
+		if(licznik_10ms == 1){		//czynności co 10ms
+			if((GPIOA->IDR & Pb_SW) == 1 && (GPIOA->IDR & LPG_SW) == 0){
+				licznik_100ms++;
+				if(licznik_100ms == 10){
+					licznik_100ms = 0;
+					if(zalaczono_Pb == 0){
+					GPIOA->BSRR = R_LED;
+					GPIOA->BRR = G_LED;
+					GPIOA->BRR = B_LED;
+					zalaczono_Pb++;
+					}
+
+				}
+			}
+			if((GPIOA->IDR & Pb_SW) == 0 && (GPIOA->IDR & LPG_SW) == 0){
+				licznik_100ms++;
+				if(licznik_100ms == 10){
+					licznik_100ms = 0;
+					if(licznik_500ms = 0){
+						zalaczono_Pb = 0;
+						GPIOA->BRR = R_LED;
+						GPIO_A-BSRR = G_LED;
+						GPIOA->BRR = B_LED;
+						licznik_500ms++;
+					}
+					if(licznik_500ms > 0 && licznik_500ms < 6){
+						licznik_500ms++;
+					}
+					if(licznik_500ms = 6){
+						GPIO_A->ODR ^= G_LED;
+						licznik_500ms = 1;
+					}
+				}
+			if((GPIOA->IDR & Pb_SW) == 0 && (GPIOA->IDR & LPG_SW) == 1){
+				licznik_100ms++;
+				if(licznik_100ms == 10){
+					licznik_500ms = 0;
+
+				}
+			}
+
+			}
+
+		}
+		//odliczanie
+
+		do{
+			//czynności asynchroniczne jesli potrzebene
+		}while(!FLAGA_10ms_od_timera);
+		FLAGA_10ms_od_timera = 0;
+	}while(1);
+	while(1){
+	}
+}

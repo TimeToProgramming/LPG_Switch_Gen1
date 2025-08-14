@@ -1,0 +1,36 @@
+Pb -> dioda czerwona
+Wypalanie -> miga dioda Zielona
+LPG -> dioda Zielona
+
+Działanie Rezerwy:
+-pokaż stan przełącznika
+-zgaś stan przełącznika i zaświeć rezerwę na na 500ms
+-zaś rezerwę na 500ms i zaświeć stan przełącznika
+-powtórz 3 razy
+-czekaj 10s
+
+
+led_board -> PA12 (option)
+SW_boad -> PA0 (option)
+
+R_LED -> PA4
+G_LED -> PA5
+B_LED -> PA6
+
+PB_SW -> PA7
+LPG_SW -> PA8
+LPG_R_SWD -> PA0
+
+//OUTPUT
+#define R_LED		0x00000010
+#define G_LED		0x00000020
+#define B_LED		0x00000040
+
+//INPUT
+#define Pb_SW		0x00000080
+#define LPG_SW		0x00000100
+#define LPG_R_SW	0x00000001
+
+	GPIOA->MODER &= 0xFFFC357C; 			// ustawienie we i wy
+	GPIOA->PUPDR |= 0x00028002;				// wszystkie wyjscia pull-down
+}
